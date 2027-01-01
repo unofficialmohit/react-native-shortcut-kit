@@ -12,6 +12,7 @@ final class ShortcutTests: XCTestCase {
 
   override func setUp() {
     continueAfterFailure = false
+    skipAnimationWaits()
   }
 
   /// One test, because each step continues with the state of the one before.
@@ -49,6 +50,21 @@ final class ShortcutTests: XCTestCase {
     expect("Stored: none")
   }
 
+  /// An open menu on the home screen never counts as finished, so Xcode waits 60 seconds
+  /// before and after each press. The app is in the background then, and iOS ends it if the
+  /// machine is too slow to let it finish its work in that time.
+  private func skipAnimationWaits() {
+    guard let process = NSClassFromString("XCUIApplicationProcess"),
+      let method = class_getInstanceMethod(
+        process, NSSelectorFromString("_supportsAnimationsIdleNotifications"))
+    else {
+      print("This version of Xcode waits for animations")
+      return
+    }
+    let no: @convention(block) (AnyObject) -> Bool = { _ in false }
+    method_setImplementation(method, imp_implementationWithBlock(no))
+  }
+
   /// Opens the app with its icon. `app.launch()` would be shorter, but it fails if the app
   /// needs more than 40 seconds, and machines that have just started a simulator do.
   private func launch() {
@@ -74,7 +90,9 @@ final class ShortcutTests: XCTestCase {
 
   private func tap(_ text: String) {
     // React Native's buttons are neither buttons nor texts here.
-    app.descendants(matching: .any)[text].firstMatch.tap()
+    let button = app.descendants(matching: .any)[text].firstMatch
+    XCTAssertTrue(button.waitForExistence(timeout: 120), "There is no button \"\(text)\"")
+    button.tap()
   }
 
   /// Goes through the pages of the home screen until one shows the icon of the app: first
@@ -103,26 +121,32 @@ final class ShortcutTests: XCTestCase {
     let shortcut = homeScreen.buttons.matching(
       NSPredicate(format: "label BEGINSWITH %@", title)
     ).firstMatch
-    // GitHub's machines are slow, and do not always notice that the icon is held.
+    // GitHub's machines are slow, and do not always notice that the icon is held, or that
+    // the menu is pressed while it still appears.
     for attempt in 1...4 {
       // On the home screen, this closes what is open and shows the first page.
       XCUIDevice.shared.press(.home)
       let icon = findIcon()
       icon?.press(forDuration: 1.5)
-      if icon != nil && shortcut.waitForExistence(timeout: 20) {
-        break
+      let hasMenu = icon != nil && shortcut.waitForExistence(timeout: 20)
+      if hasMenu {
+        sleep(2)
       }
-      print("Attempt \(attempt): \(icon == nil ? "no icon" : "no menu")")
+      if screenshot || (!hasMenu && attempt == 4) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = "menu"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+      }
+      if hasMenu {
+        shortcut.tap()
+        if app.wait(for: .runningForeground, timeout: 60) {
+          return
+        }
+      }
+      print("Attempt \(attempt): \(icon == nil ? "no icon" : hasMenu ? "the app did not open" : "no menu")")
     }
-    if screenshot || !shortcut.exists {
-      let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-      attachment.name = "menu"
-      attachment.lifetime = .keepAlways
-      add(attachment)
-    }
-    XCTAssertTrue(
-      shortcut.exists,
-      "There is no shortcut \"\(title)\". On the screen: \(homeScreen.buttons.allElementsBoundByIndex.map(\.label))")
-    shortcut.tap()
+    XCTFail(
+      "The shortcut \"\(title)\" does not open the app. On the screen: \(homeScreen.buttons.allElementsBoundByIndex.map(\.label))")
   }
 }
