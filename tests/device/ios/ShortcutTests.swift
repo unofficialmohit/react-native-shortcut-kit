@@ -16,7 +16,7 @@ final class ShortcutTests: XCTestCase {
 
   /// One test, because each step continues with the state of the one before.
   func testShortcuts() {
-    app.launch()
+    launch()
     expect("Stored: chat, cart, search, photo")
     expect("Started by: app icon")
 
@@ -41,12 +41,29 @@ final class ShortcutTests: XCTestCase {
 
     // Is not repeated by the app icon.
     app.terminate()
-    app.launch()
+    launch()
     expect("Started by: app icon")
     expect("Pressed: none")
 
     tap("Clear shortcuts")
     expect("Stored: none")
+  }
+
+  /// A machine that has just started a simulator can be too slow for an app to start in
+  /// time. That says nothing about the shortcuts, so it is tried again.
+  private func launch() {
+    let options = XCTExpectedFailure.Options()
+    options.isStrict = false
+    for attempt in 1...6 {
+      XCTExpectFailure("The app can start too slowly", options: options) {
+        app.launch()
+      }
+      if app.wait(for: .runningForeground, timeout: 30) {
+        return
+      }
+      print("Attempt \(attempt): the app did not start")
+    }
+    XCTFail("The app does not start")
   }
 
   private func expect(_ text: String, line: UInt = #line) {

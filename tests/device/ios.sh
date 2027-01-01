@@ -28,18 +28,6 @@ if [ -z "$simulator" ]; then
   trap 'xcrun simctl delete "$simulator"' EXIT
 fi
 
-# A new simulator keeps the computer busy for minutes, and so does the compiler. Apps then
-# take too long to start, and the test fails. So nothing else may run during the test.
-wait_until_calm() {
-  most=$(($(sysctl -n hw.ncpu) * 2))
-  for _ in $(seq 60); do
-    load=$(sysctl -n vm.loadavg | awk '{ print int($2) }')
-    if [ "$load" -le "$most" ]; then break; fi
-    sleep 10
-  done
-  echo "$(date +%T) The load is $load, and $most is fine"
-}
-
 run_xcode() {
   xcodebuild "$@" \
     -project tests/device/ios/ShortcutTests.xcodeproj \
@@ -48,16 +36,13 @@ run_xcode() {
     -derivedDataPath build/ios-tests
 }
 
+# First, because compiling makes the start of the simulator and of the app even slower.
 echo "Building the test"
 run_xcode build-for-testing -quiet
 echo "Starting the simulator"
 xcrun simctl bootstatus "$simulator" -b > /dev/null
-wait_until_calm
 echo "Installing the app"
 xcrun simctl install "$simulator" "$app"
-# The first start of an app is the slowest.
-xcrun simctl launch "$simulator" org.reactjs.native.example.ShortcutKitExample
-wait_until_calm
 echo "Pressing the shortcuts"
 run_xcode test-without-building -resultBundlePath "$result" -collect-test-diagnostics never
 echo "The shortcuts work"
