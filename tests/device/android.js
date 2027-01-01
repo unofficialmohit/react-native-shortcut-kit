@@ -67,7 +67,8 @@ const tap = ({ x, y }) => shell(`input tap ${x} ${y}`);
 /** Opens the list of apps and holds the icon until its menu appears. */
 async function openMenu() {
   shell('input keyevent KEYCODE_HOME');
-  await sleep(1000);
+  // A swipe is ignored while the home screen still appears.
+  await sleep(2000);
   const [, width, height] = shell('wm size').match(/(\d+)x(\d+)\s*$/);
   const swipe = (from, to, duration) => {
     const [start, end] = [from, to].map((part) => Math.round(height * part));
@@ -81,8 +82,10 @@ async function openMenu() {
   for (let page = 0; page < 24; page++) {
     const icon = readScreen().find(({ text }) => text === APP_NAME);
     if (icon) {
-      shell(`input swipe ${icon.x} ${icon.y} ${icon.x} ${icon.y} 1000`);
-      return icon;
+      shell(`input motionevent DOWN ${icon.x} ${icon.y}`);
+      await sleep(1000);
+      shell(`input motionevent UP ${icon.x} ${icon.y}`);
+      return;
     }
     await (page < 8 ? swipe(0.75, 0.35, 500) : swipe(0.4, 0.75, 500));
   }
@@ -90,8 +93,18 @@ async function openMenu() {
 }
 
 async function pressShortcut(title) {
-  await openMenu();
-  tap(await waitForText(title, 5));
+  let shortcut;
+  // Slow emulators do not always notice that the icon is held.
+  for (let attempt = 1; !shortcut; attempt++) {
+    await openMenu();
+    shortcut = await waitForText(title, 5).catch((error) => {
+      if (attempt === 4) {
+        throw error;
+      }
+      console.log(`  The menu did not open, attempt ${attempt}`);
+    });
+  }
+  tap(shortcut);
 }
 
 /**

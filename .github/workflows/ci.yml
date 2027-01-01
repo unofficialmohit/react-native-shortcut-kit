@@ -104,10 +104,10 @@ jobs:
       - name: Build with CocoaPods
         run: tests/device/build-ios.sh pods "$RUNNER_TEMP/app"
       - name: Press the shortcuts in a simulator
-        timeout-minutes: 20
+        timeout-minutes: 40 # takes 15 on GitHub's machines
         run: tests/device/ios.sh "$RUNNER_TEMP/app"
       - name: Build with Swift Package Manager
         run: tests/device/build-ios.sh spm "$RUNNER_TEMP/app"
       - name: Press the shortcuts of that build too
-        timeout-minutes: 20
+        timeout-minutes: 40 # takes 15 on GitHub's machines
         run: tests/device/ios.sh "$RUNNER_TEMP/app"
