@@ -100,10 +100,12 @@ async function pressShortcut(title) {
  */
 async function waitForIcons(expected) {
   const end = Date.now() + 20_000;
+  let all;
   let section;
   do {
+    all = shell('dumpsys shortcut');
     // Each app has a section, which starts with its name.
-    section = shell('dumpsys shortcut')
+    section = all
       .split(/^ +Package: /m)
       .find((text) => text.startsWith(`${APP_ID} `));
     // Newer versions hide the real ids. These are in the data of this package.
@@ -117,7 +119,9 @@ async function waitForIcons(expected) {
     }
     await sleep(500);
   } while (Date.now() < end);
-  throw new Error(`Android has not stored ${inspect(expected)}:\n${section}`);
+  throw new Error(
+    `Android has not stored ${inspect(expected)}:\n${section ?? all}`,
+  );
 }
 
 const linked = (name) => new RegExp(`drawable/shortcut_kit_${name}\\b`);
