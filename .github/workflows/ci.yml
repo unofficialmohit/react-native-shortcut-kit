@@ -85,7 +85,10 @@ jobs:
           profile: pixel_6
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: node tests/device/android.js "$RUNNER_TEMP/app/android/app/build/outputs/apk/release/app-release.apk"
+          # On slow machines, "Pixel Launcher isn't responding" would cover the app.
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            node tests/device/android.js "$RUNNER_TEMP/app/android/app/build/outputs/apk/release/app-release.apk"
 
   # Both package managers share a job, because GitHub often has only one Mac available.
   ios:
