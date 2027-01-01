@@ -10,8 +10,8 @@
  * device if there is more than one.
  */
 const { execFileSync } = require('node:child_process');
-const assert = require('node:assert/strict');
 const { setTimeout: sleep } = require('node:timers/promises');
+const { inspect } = require('node:util');
 
 const APP_ID = 'com.shortcutkitexample';
 const APP_NAME = 'ShortcutKitExample';
@@ -94,19 +94,33 @@ async function pressShortcut(title) {
   tap(await waitForText(title, 5));
 }
 
-/** What Android has stored as the icon of each shortcut, by its id. */
-function readIcons() {
-  // Each app has a section, which starts with its name.
-  const section = shell('dumpsys shortcut')
-    .split(/^ +Package: /m)
-    .find((text) => text.startsWith(`${APP_ID} `));
-  // Android hides the real ids. These are in the data of this package.
-  const shortcuts = section.matchAll(
-    /^ +extras=.*?\{"id":"(\w+)".*\s+(iconRes=.*), iconUri=/gm,
-  );
-  return Object.fromEntries([...shortcuts].map(([, id, icon]) => [id, icon]));
+/**
+ * Waits until Android has stored these icons, by the ids of the shortcuts. It does
+ * that 3 seconds after they were set, and shows their data only from then on.
+ */
+async function waitForIcons(expected) {
+  const end = Date.now() + 20_000;
+  let section;
+  do {
+    // Each app has a section, which starts with its name.
+    section = shell('dumpsys shortcut')
+      .split(/^ +Package: /m)
+      .find((text) => text.startsWith(`${APP_ID} `));
+    // Newer versions hide the real ids. These are in the data of this package.
+    const shortcuts = (section ?? '').matchAll(
+      /^ +extras=.*?\{"id":"(\w+)".*\s+(iconRes=.*), iconUri=/gm,
+    );
+    const icons = new Map([...shortcuts].map(([, id, icon]) => [id, icon]));
+    const isStored = ([id, icon]) => icon.test(icons.get(id) ?? '');
+    if (Object.entries(expected).every(isStored)) {
+      return;
+    }
+    await sleep(500);
+  } while (Date.now() < end);
+  throw new Error(`Android has not stored ${inspect(expected)}:\n${section}`);
 }
 
+const linked = (name) => new RegExp(`drawable/shortcut_kit_${name}\\b`);
 /** An icon that is not a resource of the app. */
 const DRAWN = /^iconRes=0\[null\], bitmapPath=\/.*\.png$/;
 
@@ -124,21 +138,20 @@ const checks = {
     await waitForText('Stored: chat, cart, search, photo');
     await waitForText('Started by: app icon');
   },
-  'every shortcut has its icon'() {
-    const icons = readIcons();
-    assert.match(icons.chat, /drawable\/shortcut_kit_chat\b/);
-    assert.match(icons.cart, /drawable\/shortcut_kit_shopping_cart\b/);
+  async 'every shortcut has its icon'() {
+    await waitForIcons({
+      chat: linked('chat'),
+      cart: linked('shopping_cart'),
+    });
   },
-  'system icons are used without a PNG, and if it is missing'() {
-    const icons = readIcons();
-    assert.match(icons.search, DRAWN);
-    assert.match(icons.photo, DRAWN);
+  async 'system icons are used without a PNG, and if it is missing'() {
+    await waitForIcons({ search: DRAWN, photo: DRAWN });
   },
   async 'an icon can change while the app runs'() {
     tap(await waitForText('Change icon'));
-    await waitFor('the changed icon', () => DRAWN.test(readIcons().chat), 5);
+    await waitForIcons({ chat: DRAWN });
     tap(await waitForText('Set shortcuts'));
-    await waitFor('the old icon', () => !DRAWN.test(readIcons().chat), 5);
+    await waitForIcons({ chat: linked('chat') });
   },
   async 'a press reaches the open app once'() {
     await pressShortcut('New chat');
