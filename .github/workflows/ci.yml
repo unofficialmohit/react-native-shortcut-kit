@@ -38,6 +38,7 @@ jobs:
       - run: npm run check
 
   android:
+    # Both use the same version of Android.
     name: android (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -45,8 +46,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: newest, version: '' }
-          - { name: oldest, version: 0.76.9 }
+          - { name: newest React Native, version: '' }
+          - { name: React Native 0.76.9, version: 0.76.9 }
     steps:
       - uses: actions/checkout@v7
         with:
