@@ -49,17 +49,16 @@ final class ShortcutTests: XCTestCase {
     expect("Stored: none")
   }
 
-  /// A machine that has just started a simulator can be too slow for an app to start in
-  /// time. That says nothing about the shortcuts, so it is tried again.
+  /// Opens the app with its icon. `app.launch()` would be shorter, but it fails if the app
+  /// needs more than 40 seconds, and machines that have just started a simulator do.
   private func launch() {
-    let options = XCTExpectedFailure.Options()
-    options.isStrict = false
-    for attempt in 1...6 {
-      XCTExpectFailure("The app can start too slowly", options: options) {
-        app.launch()
-      }
-      if app.wait(for: .runningForeground, timeout: 30) {
-        return
+    for attempt in 1...4 {
+      XCUIDevice.shared.press(.home)
+      if let icon = findIcon() {
+        icon.tap()
+        if app.wait(for: .runningForeground, timeout: 120) {
+          return
+        }
       }
       print("Attempt \(attempt): the app did not start")
     }
