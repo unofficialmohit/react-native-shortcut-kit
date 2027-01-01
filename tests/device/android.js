@@ -92,6 +92,22 @@ async function openMenu() {
   throw new Error(`${APP_NAME} is not in the list of apps`);
 }
 
+/** Ends the app the way Android does it to get memory, and checks that it did. */
+async function endInBackground() {
+  shell('input keyevent KEYCODE_HOME');
+  const end = Date.now() + 60_000;
+  do {
+    await sleep(1000);
+    // This does nothing as long as the app still leaves the screen.
+    shell(`am kill ${APP_ID}`);
+    await sleep(1000);
+    if (!shell(`pidof ${APP_ID} || true`).trim()) {
+      return;
+    }
+  } while (Date.now() < end);
+  throw new Error('Android did not end the app');
+}
+
 async function pressShortcut(title) {
   let shortcut;
   // Slow emulators do not always notice that the icon is held.
@@ -192,10 +208,7 @@ const checks = {
     await waitForText(`Pressed: ${CART}`);
   },
   async 'the icon does not repeat an old press'() {
-    shell('input keyevent KEYCODE_HOME');
-    await sleep(1000);
-    shell(`am kill ${APP_ID}`);
-    await sleep(1000);
+    await endInBackground();
     startApp();
     await waitForText('Started by: app icon');
     await waitForText('Pressed: none');
