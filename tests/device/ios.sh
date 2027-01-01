@@ -39,6 +39,5 @@ xcodebuild test \
   -destination "id=$simulator" \
   -derivedDataPath build/ios-tests \
   -resultBundlePath "$result" \
-  -collect-test-diagnostics never \
-  -quiet
+  -collect-test-diagnostics never
 echo "The shortcuts work"

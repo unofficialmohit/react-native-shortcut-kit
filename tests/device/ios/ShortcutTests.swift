@@ -51,7 +51,7 @@ final class ShortcutTests: XCTestCase {
 
   private func expect(_ text: String, line: UInt = #line) {
     XCTAssertTrue(
-      app.staticTexts[text].waitForExistence(timeout: 30),
+      app.staticTexts[text].waitForExistence(timeout: 120),
       "Did not find \"\(text)\". On the screen: \(app.staticTexts.allElementsBoundByIndex.map(\.label))",
       line: line)
   }
@@ -63,9 +63,9 @@ final class ShortcutTests: XCTestCase {
 
   /// Goes through the pages of the home screen until one shows the icon of the app.
   /// Icons that are somewhere else, such as in the app library, have no position.
-  private func findIcon() -> XCUIElement {
+  private func findIcon() -> XCUIElement? {
     for _ in 0..<5 {
-      sleep(1)
+      sleep(2)
       let icons = homeScreen.icons.matching(identifier: "ShortcutKitExample")
       for icon in icons.allElementsBoundByIndex {
         let frame = icon.frame
@@ -75,23 +75,33 @@ final class ShortcutTests: XCTestCase {
       }
       homeScreen.swipeLeft()
     }
-    XCTFail("The home screen does not show the app")
-    return homeScreen
+    return nil
   }
 
   private func press(_ title: String, screenshot: Bool = false) {
-    XCUIDevice.shared.press(.home)
-    findIcon().press(forDuration: 1.5)
     let shortcut = homeScreen.buttons.matching(
       NSPredicate(format: "label BEGINSWITH %@", title)
     ).firstMatch
-    XCTAssertTrue(shortcut.waitForExistence(timeout: 10), "There is no shortcut \"\(title)\"")
-    if screenshot {
+    // GitHub's machines are slow, and do not always notice that the icon is held.
+    for attempt in 1...4 {
+      // On the home screen, this closes what is open and shows the first page.
+      XCUIDevice.shared.press(.home)
+      let icon = findIcon()
+      icon?.press(forDuration: 1.5)
+      if icon != nil && shortcut.waitForExistence(timeout: 20) {
+        break
+      }
+      print("Attempt \(attempt): \(icon == nil ? "no icon" : "no menu")")
+    }
+    if screenshot || !shortcut.exists {
       let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
       attachment.name = "menu"
       attachment.lifetime = .keepAlways
       add(attachment)
     }
+    XCTAssertTrue(
+      shortcut.exists,
+      "There is no shortcut \"\(title)\". On the screen: \(homeScreen.buttons.allElementsBoundByIndex.map(\.label))")
     shortcut.tap()
   }
 }
