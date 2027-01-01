@@ -5,12 +5,33 @@
 #
 # Uses the simulator in the environment variable SIMULATOR, or creates one and
 # deletes it afterwards. The result, with a screenshot of the menu, is in
-# build/ios-result.xcresult of this repository.
+# build/ios-result.xcresult of this repository. If the test fails, build/ios-log
+# tells whether iOS has ended the app, or has crash reports of it.
 set -e
 app="$1/ios/build/derived/Build/Products/Release-iphonesimulator/ShortcutKitExample.app"
 cd "$(dirname "$0")/../.."
 result=build/ios-result.xcresult
-rm -rf "$result"
+log=build/ios-log
+rm -rf "$result" "$log"
+
+save_log() {
+  mkdir -p "$log"
+  find ~/Library/Logs/DiagnosticReports -name 'ShortcutKitExam*.ips' -mmin -60 -exec cp {} "$log" \;
+  xcrun simctl spawn "$simulator" log show --last 30m --style compact --predicate '
+    process IN {"runningboardd", "SpringBoard"}
+    AND eventMessage CONTAINS "ShortcutKitExample"
+    AND eventMessage MATCHES[c] ".*(terminat|exit|crash|jetsam|kill).*"
+  ' > "$log/system.txt"
+}
+
+finish() {
+  if [ $? != 0 ]; then
+    save_log || true
+  fi
+  if [ -z "$SIMULATOR" ]; then
+    xcrun simctl delete "$simulator"
+  fi
+}
 
 simulator=$SIMULATOR
 if [ -z "$simulator" ]; then
@@ -25,8 +46,8 @@ if [ -z "$simulator" ]; then
     const phone = newest.supportedDeviceTypes.find(({ productFamily }) => productFamily === "iPhone");
     console.log(simctl("create", "shortcut-kit-test", phone.identifier, newest.identifier).trim());
   ')
-  trap 'xcrun simctl delete "$simulator"' EXIT
 fi
+trap finish EXIT
 
 run_xcode() {
   xcodebuild "$@" \

@@ -115,9 +115,11 @@ jobs:
       - name: Press the shortcuts of that build too
         timeout-minutes: 40 # takes 15 on GitHub's machines
         run: tests/device/ios.sh "$RUNNER_TEMP/app"
-      # Has a picture of the screen.
+      # Has a video of the screen.
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: ios-result
-          path: build/ios-result.xcresult
+          path: |
+            build/ios-result.xcresult
+            build/ios-log
