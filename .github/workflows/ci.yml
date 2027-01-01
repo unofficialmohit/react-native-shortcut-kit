@@ -1,0 +1,111 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # update.yml tests a new version of React Native with the same jobs.
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# The apps are created from React Native's template, so the jobs also show that
+# apps need no changes to their native code.
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  android:
+    name: android (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: newest, version: '' }
+          - { name: oldest, version: 0.76.9 }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+      - run: npm ci
+      - run: node tools/create-app.js "$RUNNER_TEMP/app" ${{ matrix.version }}
+      - name: Remove what release builds do not use
+        # The icons have to survive this.
+        run: |
+          sed -i 's/enableProguardInReleaseBuilds = false/enableProguardInReleaseBuilds = true/; s/minifyEnabled enableProguardInReleaseBuilds/&\n            shrinkResources true/' app/build.gradle
+          grep -q 'shrinkResources true' app/build.gradle
+        working-directory: ${{ runner.temp }}/app/android
+      - run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon --console=plain
+        working-directory: ${{ runner.temp }}/app/android
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Press the shortcuts in an emulator
+        timeout-minutes: 20
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: node tests/device/android.js "$RUNNER_TEMP/app/android/app/build/outputs/apk/release/app-release.apk"
+
+  # Both package managers share a job, because GitHub often has only one Mac available.
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node tools/create-app.js "$RUNNER_TEMP/app"
+      - name: Build with CocoaPods
+        run: tests/device/build-ios.sh pods "$RUNNER_TEMP/app"
+      - name: Press the shortcuts in a simulator
+        timeout-minutes: 20
+        run: tests/device/ios.sh "$RUNNER_TEMP/app"
+      - name: Build with Swift Package Manager
+        run: tests/device/build-ios.sh spm "$RUNNER_TEMP/app"
+      - name: Press the shortcuts of that build too
+        timeout-minutes: 20
+        run: tests/device/ios.sh "$RUNNER_TEMP/app"

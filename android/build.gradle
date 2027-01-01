@@ -1,0 +1,76 @@
+import groovy.json.JsonSlurper
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
+
+// The app is the closest parent directory with a package.json.
+def appDir = rootProject.projectDir
+while (appDir.parentFile != null && !new File(appDir, "package.json").exists()) {
+  appDir = appDir.parentFile
+}
+def appPackageJson = new File(appDir, "package.json")
+def appConfig = appPackageJson.exists()
+  ? (new JsonSlurper().parse(appPackageJson)["react-native-shortcut-kit"] ?: [:])
+  : [:]
+def iconDir = appDir.toPath().resolve(appConfig.icons ?: "assets/shortcuts").toFile()
+
+def getExtOrDefault = { name, defaultValue ->
+  rootProject.ext.has(name) ? rootProject.ext.get(name) : defaultValue
+}
+
+apply plugin: "com.android.library"
+if (project.extensions.findByName("kotlin") == null) {
+  apply plugin: "org.jetbrains.kotlin.android"
+}
+apply plugin: "com.facebook.react"
+
+android {
+  namespace "com.shortcutkit"
+  compileSdkVersion getExtOrDefault("compileSdkVersion", 35)
+
+  defaultConfig {
+    minSdkVersion getExtOrDefault("minSdkVersion", 24)
+  }
+}
+
+dependencies {
+  implementation "com.facebook.react:react-android"
+}
+
+/** Turns the PNGs of the app into resources. */
+abstract class LinkShortcutIconsTask extends DefaultTask {
+  @Inject
+  abstract ExecOperations getExecOperations()
+
+  /** Node.js, the script, and the directory of the Android project. */
+  @Input
+  abstract ListProperty<String> getCommand()
+
+  @InputFiles
+  @PathSensitive(PathSensitivity.RELATIVE)
+  abstract ConfigurableFileCollection getIcons()
+
+  @InputFile
+  @PathSensitive(PathSensitivity.NONE)
+  abstract RegularFileProperty getScript()
+
+  @OutputDirectory
+  abstract DirectoryProperty getResources()
+
+  @TaskAction
+  void run() {
+    execOperations.exec { it.commandLine(command.get() + resources.get().asFile.path) }
+  }
+}
+
+androidComponents {
+  onVariants(selector().all()) { variant ->
+    def linkIcons =
+      tasks.register("link${variant.name.capitalize()}ShortcutIcons", LinkShortcutIconsTask) {
+        def file = new File(projectDir.parentFile, "scripts/link-icons.js")
+        script.set(file)
+        icons.from(fileTree(iconDir) { include "*.png", "*.PNG" })
+        command.set([System.getenv("NODE_BINARY") ?: "node", file.path, "android", rootProject.projectDir.path])
+      }
+    variant.sources.res?.addGeneratedSourceDirectory(linkIcons) { it.resources }
+  }
+}

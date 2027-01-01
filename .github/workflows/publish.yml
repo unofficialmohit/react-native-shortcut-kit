@@ -1,0 +1,32 @@
+name: Publish
+on:
+  release:
+    types: [published]
+  # update.yml starts this for the tag of its release.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # Proves to npm that this workflow is allowed to publish, instead of a token.
+  id-token: write
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Compare the tag with the version in package.json
+        run: test "$TAG" = "v$(node -p 'require("./package.json").version')"
+        env:
+          TAG: ${{ github.ref_name }}
+      - run: npm ci
+      - run: npm run check
+      - run: npm publish --tag "$DIST_TAG"
+        env:
+          DIST_TAG: ${{ github.event.release.prerelease && 'next' || 'latest' }}

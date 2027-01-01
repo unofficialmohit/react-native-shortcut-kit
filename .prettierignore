@@ -1,0 +1,6 @@
+/lib/
+/build/
+/android/
+/ios/
+*.xcodeproj
+package-lock.json

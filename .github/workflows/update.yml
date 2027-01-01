@@ -1,0 +1,176 @@
+# Follows React Native.
+#
+# Every 6 hours this looks for a new stable version of it. If there is one, it changes this
+# package on a branch, runs all checks of ci.yml with it, including the shortcuts in an
+# Android emulator and an iOS simulator, and publishes the next patch version on GitHub and
+# npm. If anything fails, main and npm stay as they are, and an issue says so.
+name: Update React Native
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of React Native, such as 0.90.0. Empty means the newest.
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-react-native
+
+# Unlike the default, this also stops when a command in front of a pipe fails.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # pushes the branch
+      issues: read
+    outputs:
+      update: ${{ steps.plan.outputs.update }}
+      react-native: ${{ steps.plan.outputs.react-native }}
+      version: ${{ steps.change.outputs.version }}
+      sha: ${{ steps.change.outputs.sha }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REQUESTED: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Look for a new version
+        id: plan
+        run: |
+          node tools/update-react-native.js --check "$REQUESTED" | tee plan.txt
+          found=$(sed -n 's/^react-native=//p' plan.txt)
+          # What failed would fail again every time. Closing the issue starts another attempt.
+          if [ -n "$found" ] && [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            open=$(gh issue list --label update-failed --state open --limit 100 --json title --jq '.[].title')
+            if grep -qxF "Update to React Native $found failed" <<< "$open"; then
+              echo "::notice::React Native $found failed before, and its issue is still open."
+              echo 'update=false' > plan.txt
+            fi
+          fi
+          cat plan.txt >> "$GITHUB_OUTPUT"
+          rm plan.txt
+      - name: Change this package
+        id: change
+        if: steps.plan.outputs.update == 'true'
+        env:
+          FOUND: ${{ steps.plan.outputs.react-native }}
+        run: |
+          node tools/update-react-native.js "$FOUND" | tee result.txt
+          version=$(sed -n 's/^version=//p' result.txt)
+          rm result.txt
+          npm install --package-lock-only --no-audit --no-fund
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --all --message "Version $version, tested with React Native $FOUND"
+          git push --force origin "HEAD:refs/heads/update/$FOUND"
+          { echo "version=$version"; echo "sha=$(git rev-parse HEAD)"; } >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: prepare
+    if: needs.prepare.outputs.update == 'true'
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.prepare.outputs.sha }}
+
+  publish:
+    needs: [prepare, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: write # starts publish.yml
+      checks: read # follows it
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FOUND: ${{ needs.prepare.outputs.react-native }}
+      SHA: ${{ needs.prepare.outputs.sha }}
+      TAG: v${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          fetch-depth: 0
+      - name: Update the main branch
+        id: main
+        run: |
+          # Only what was tested is published. If main has changed during the tests, this does
+          # nothing, and the next run tests the update together with those changes.
+          git fetch origin main
+          if git merge-base --is-ancestor FETCH_HEAD "$SHA"; then
+            git push origin "$SHA:refs/heads/main"
+            echo 'updated=true' >> "$GITHUB_OUTPUT"
+          else
+            echo '::warning::main has changed during the tests. The next run tries again.'
+          fi
+      - name: Create the release
+        if: steps.main.outputs.updated == 'true'
+        run: |
+          awk '/^## /{section++; next} section == 1' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --target "$SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          git push origin --delete "update/$FOUND"
+      - name: Publish to npm
+        if: steps.main.outputs.updated == 'true'
+        run: |
+          # A release that a workflow creates does not start publish.yml by itself.
+          gh workflow run publish.yml --ref "$TAG"
+          for _ in $(seq 1 30); do
+            sleep 10
+            run=$(gh run list --workflow publish.yml --event workflow_dispatch --branch "$TAG" --limit 1 --json databaseId --jq '.[].databaseId')
+            [ -z "$run" ] || break
+          done
+          gh run watch "$run" --exit-status --interval 20
+
+  report:
+    needs: [prepare, test, publish]
+    # Without a version, there was no update or no connection. The next run looks again.
+    if: always() && needs.prepare.outputs.react-native != '' && needs.publish.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: Update to React Native ${{ needs.prepare.outputs.react-native }} failed
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Open an issue
+        run: |
+          failed=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq '[.jobs[] | select(.conclusion == "failure")] | length')
+          if [ "$failed" = 0 ] && [ "$GITHUB_RUN_ATTEMPT" -lt 5 ]; then
+            echo 'Nothing has failed, but a job got no machine. retry.yml starts it again.'
+            exit 0
+          fi
+          gh label create update-failed --description 'An automatic update did not finish' --color B60205 --force
+          number=$(gh issue list --label update-failed --state open --limit 100 --json number,title --jq '.[] | select(.title == env.TITLE) | .number' | head -n 1)
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "It failed again: $RUN"
+            exit 0
+          fi
+          cat > body.md <<BODY
+          The log says what went wrong: $RUN
+
+          Results: prepare ${{ needs.prepare.result }}, test ${{ needs.test.result }}, publish ${{ needs.publish.result }}.
+
+          - **prepare or test failed**: nothing was published, and main is unchanged. The update is on the branch \`update/${{ needs.prepare.outputs.react-native }}\`.
+          - **publish failed**: main may already have the update. CONTRIBUTING.md says how to finish the release by hand.
+
+          This version is not tried again while this issue is open.
+          BODY
+          gh issue create --title "$TITLE" --label update-failed --body-file body.md

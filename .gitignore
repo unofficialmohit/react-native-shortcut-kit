@@ -1,0 +1,11 @@
+node_modules/
+/lib/
+/build/
+*.tgz
+*.log
+.DS_Store
+.idea/
+.vscode/
+.gradle/
+android/build/
+xcuserdata/
