@@ -2,6 +2,13 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
+## 0.1.1
+
+- The sample for React Navigation in the README also works with TypeScript
+- The package links to its [website](https://react-native-shortcut-kit.github.io), which has all the docs
+
+The code is the same as in 0.1.0.
+
 ## 0.1.0
 
 First release.

@@ -1,6 +1,6 @@
 {
   "name": "react-native-shortcut-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "App shortcuts for React Native. Drop PNG icons in a folder and write only JavaScript, without changes to native code.",
   "main": "./lib/index.js",
   "types": "./lib/index.d.ts",
