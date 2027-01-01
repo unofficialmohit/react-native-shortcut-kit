@@ -77,10 +77,11 @@ final class ShortcutTests: XCTestCase {
     app.descendants(matching: .any)[text].firstMatch.tap()
   }
 
-  /// Goes through the pages of the home screen until one shows the icon of the app.
+  /// Goes through the pages of the home screen until one shows the icon of the app: first
+  /// to the last page, then back, because the search can start on any of them.
   /// Icons that are somewhere else, such as in the app library, have no position.
   private func findIcon() -> XCUIElement? {
-    for _ in 0..<5 {
+    for page in 0..<9 {
       sleep(2)
       let icons = homeScreen.icons.matching(identifier: "ShortcutKitExample")
       for icon in icons.allElementsBoundByIndex {
@@ -89,7 +90,11 @@ final class ShortcutTests: XCTestCase {
           return icon
         }
       }
-      homeScreen.swipeLeft()
+      if page < 4 {
+        homeScreen.swipeLeft()
+      } else {
+        homeScreen.swipeRight()
+      }
     }
     return nil
   }
