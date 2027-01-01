@@ -28,8 +28,11 @@ if [ -z "$simulator" ]; then
   trap 'xcrun simctl delete "$simulator"' EXIT
 fi
 
+echo "Starting the simulator"
 xcrun simctl bootstatus "$simulator" -b > /dev/null
+echo "Installing the app"
 xcrun simctl install "$simulator" "$app"
+echo "Pressing the shortcuts"
 xcodebuild test \
   -project tests/device/ios/ShortcutTests.xcodeproj \
   -scheme ShortcutTests \
