@@ -197,12 +197,13 @@ async function main([apk]) {
   if (!apk) {
     throw new Error('Usage: node tests/device/android.js <app-release.apk>');
   }
+  // Phones can have more users, such as a work profile.
+  const installed = shell(`pm list packages --user current ${APP_ID}`);
   // Not `pm clear`: Android also removes the shortcuts then, but so late that it can
   // hit the ones that the app has set in the meantime.
-  if (shell(`pm list packages ${APP_ID}`).includes(`package:${APP_ID}\n`)) {
+  if (installed.includes(`package:${APP_ID}`)) {
     adb('uninstall', APP_ID);
   }
-  // Phones can have more users, such as a work profile.
   adb('install', '--user', 'current', apk);
   try {
     for (const [name, check] of Object.entries(checks)) {
