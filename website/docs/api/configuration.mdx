@@ -1,0 +1,28 @@
+# Configuration
+
+There is one setting, and most apps do not need it. It is in the `package.json` of your app:
+
+```json title="package.json"
+{
+  "react-native-shortcut-kit": {
+    "icons": "src/images/shortcuts"
+  }
+}
+```
+
+## icons
+
+|         |                                                   |
+| ------- | ------------------------------------------------- |
+| Type    | `string`, a path from the folder of `package.json` |
+| Default | `assets/shortcuts`                                |
+
+The folder with your PNGs. Build the app again after you have changed it.
+
+## File names
+
+| Name               | Used on                                        |
+| ------------------ | ---------------------------------------------- |
+| `chat.png`         | Android and iOS                                |
+| `chat.android.png` | Android, instead of `chat.png`                 |
+| `chat.ios.png`     | iOS, instead of `chat.png`                     |

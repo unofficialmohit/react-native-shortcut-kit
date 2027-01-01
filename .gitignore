@@ -1,6 +1,7 @@
 node_modules/
 /lib/
 /build/
+/website/build/
 *.tgz
 *.log
 .DS_Store

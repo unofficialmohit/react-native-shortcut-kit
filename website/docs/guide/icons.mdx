@@ -1,0 +1,91 @@
+# Your own PNGs
+
+Put PNGs into `assets/shortcuts`, and use them by their name. The build adds them to both apps.
+
+```
+your-app/
+├── assets/
+│   └── shortcuts/
+│       ├── chat.png
+│       ├── cart.android.png
+│       └── cart.ios.png
+└── package.json
+```
+
+```ts
+import { setShortcuts } from 'react-native-shortcut-kit';
+
+await setShortcuts([
+  { id: 'chat', title: 'New chat', icon: 'chat' },
+  { id: 'cart', title: 'Open cart', icon: 'cart' },
+]);
+```
+
+## After you change an icon
+
+Build the app again. Reloading JavaScript or an over-the-air update is not enough, because the icons are part of the
+app. You do not have to run `pod install` again.
+
+The output of Gradle and Xcode has a line with `react-native-shortcut-kit: linked`, which names the icons that were
+found.
+
+## Size and background
+
+- **192 × 192 pixels or more** look sharp everywhere. The build makes the smaller sizes, so one file is enough.
+- **iOS shows only the shape.** It fills everything that is not transparent with one color. An icon with a background
+  becomes a solid square.
+- **Android shows the PNG as it is**, with its colors.
+
+## A file for one platform
+
+A name that ends in `.android.png` or `.ios.png` is used on that platform, and goes before the common file. Use it if
+Android shows a colored icon and iOS only a shape:
+
+| File               | Android | iOS |
+| ------------------ | ------- | --- |
+| `chat.png`         | Yes     | Yes |
+| `cart.android.png` | Yes     |     |
+| `cart.ios.png`     |         | Yes |
+
+The name in your code is `cart` on both platforms.
+
+## Names
+
+Upper case, spaces and hyphens do not matter. `New Chat.png` can be used as `New Chat`, `new-chat` or `new_chat`.
+
+## Another folder
+
+Name it in the `package.json` of your app, as a path from that file:
+
+```json title="package.json"
+{
+  "react-native-shortcut-kit": {
+    "icons": "src/images/shortcuts"
+  }
+}
+```
+
+## If an icon is missing
+
+A shortcut can name several icons. The first that exists is used:
+
+1. `androidImage`, if it can be loaded
+2. `icon`, if the PNG was there when the app was built
+3. `iosSymbol`, if this version of iOS has it
+4. `iosSystemIcon` or `androidSystemIcon`
+
+So add a [system icon](./system-icons) to be safe if a PNG was forgotten:
+
+```ts
+await setShortcuts([
+  {
+    id: 'chat',
+    title: 'New chat',
+    icon: 'chat',
+    iosSymbol: 'message.fill',
+    androidSystemIcon: 'sym_action_chat',
+  },
+]);
+```
+
+If none of them exists, the shortcut still works, without an icon of its own. In development, there is a warning.

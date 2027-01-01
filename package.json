@@ -55,7 +55,7 @@
   "bugs": {
     "url": "https://github.com/unofficialmohit/react-native-shortcut-kit/issues"
   },
-  "homepage": "https://github.com/unofficialmohit/react-native-shortcut-kit#readme",
+  "homepage": "https://react-native-shortcut-kit.github.io/",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },

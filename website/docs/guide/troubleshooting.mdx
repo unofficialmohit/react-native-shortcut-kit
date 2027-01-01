@@ -1,0 +1,56 @@
+# Troubleshooting
+
+## The shortcut has no icon
+
+In development, the log says `the shortcut "chat" has no icon, because none of those it names exists here`.
+
+1. Build the app again. Icons become part of the app when it is built, so reloading JavaScript is not enough.
+2. Look for a line with `react-native-shortcut-kit: linked` in the output of Gradle or Xcode. It names the icons that
+   were found.
+3. Check that the folder is `assets/shortcuts`, next to the `package.json` of your app, or the one in your
+   [configuration](../api/configuration).
+
+A [system icon](./system-icons) works without a new build. Add one for the case that a PNG is missing.
+
+## The icon is a solid square on iOS
+
+The PNG has a background. iOS fills everything that is not transparent with one color. Make the background transparent,
+or add a file that ends in `.ios.png` without one.
+
+## The native code is missing
+
+`react-native-shortcut-kit: the native code is missing. Rebuild the app after installing the package. Expo Go cannot
+load it.`
+
+- Run `npx react-native run-android` or `npx react-native run-ios` after the installation.
+- On iOS, run `pod install` in the `ios` directory first.
+- In Expo Go, use a [development build](./installation#expo) instead.
+
+## A new SF Symbol is a type error
+
+The list of names can be older than the newest iOS. Write `'name.of.symbol' as SFSymbol`, as
+[System icons](./system-icons#ios-sf-symbols) shows.
+
+## The image from the web does not appear on Android
+
+- Use `https://`. Android blocks `http://` unless your app allows it.
+- The address has to answer within 10 seconds, with a PNG, JPEG, WebP or GIF. SVG does not work.
+- The log of Android (`adb logcat -s ShortcutKit`) says `Cannot load the image`, with the reason.
+
+## The screen opens twice
+
+Your app handles the same press with `getInitialShortcut` and with a listener.
+[Use one of the two](./presses#choose-the-first-screen).
+
+## Xcode does not find Node.js
+
+The build of the icons needs Node.js, like React Native itself. Run this in the `ios` directory:
+
+```sh
+echo "export NODE_BINARY=$(command -v node)" > .xcode.env.local
+```
+
+## Something else
+
+[Open an issue](https://github.com/unofficialmohit/react-native-shortcut-kit/issues) with the versions of React Native
+and of the phone, and the code that sets the shortcuts.

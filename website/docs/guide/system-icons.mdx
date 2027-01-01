@@ -1,0 +1,62 @@
+# System icons
+
+Android and iOS have icons of their own. They need no file and no new build, and your editor completes their names.
+
+```ts
+import { setShortcuts } from 'react-native-shortcut-kit';
+
+await setShortcuts([
+  {
+    id: 'search',
+    title: 'Search',
+    iosSymbol: 'magnifyingglass',
+    androidSystemIcon: 'ic_menu_search',
+  },
+]);
+```
+
+Each platform reads only its own fields, so one shortcut can name icons for both.
+
+## iOS: SF Symbols
+
+`iosSymbol` takes the name of an [SF Symbol](https://developer.apple.com/sf-symbols/). Apple's free app SF Symbols shows
+all of them, with the iOS version that each one needs.
+
+A misspelled name is a type error. The list of names can be older than the newest iOS. For a symbol that is not in it
+yet, say that you know it exists:
+
+```ts
+import { setShortcuts, type SFSymbol } from 'react-native-shortcut-kit';
+
+await setShortcuts([
+  { id: 'new', title: 'New', iosSymbol: 'name.of.new.symbol' as SFSymbol },
+]);
+```
+
+If a phone has an older iOS without that symbol, the next icon of the shortcut is used.
+
+## iOS: icons for shortcuts
+
+`iosSystemIcon` takes one of the 29 icons that iOS has for shortcuts, such as `compose`, `search` or `capturePhoto`.
+They exist in every version of iOS that React Native supports. [All names](../api/icon-names#iossystemicon).
+
+## Android
+
+`androidSystemIcon` takes the name of an icon in
+[`android.R.drawable`](https://developer.android.com/reference/android/R.drawable), such as `ic_menu_camera`. There are
+99 to choose from. [All names](../api/icon-names#androidsystemicon).
+
+These icons were made for dark menus and have different colors. The package draws them all in dark gray on a light
+background, so that they look like the other shortcuts on the phone. Phone makers can change these icons, so they may
+look a little different from one brand to another.
+
+## Your PNG on one platform, a system icon on the other
+
+`icon` goes before the system icons. To use an SF Symbol on iOS and your own PNG on Android, name the file
+`chat.android.png`. iOS then finds no PNG, and uses the symbol:
+
+```ts
+await setShortcuts([
+  { id: 'chat', title: 'New chat', icon: 'chat', iosSymbol: 'message.fill' },
+]);
+```

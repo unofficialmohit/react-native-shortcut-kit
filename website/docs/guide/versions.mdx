@@ -1,0 +1,35 @@
+---
+description: Which versions of React Native work, how to update the package, and how each new React Native is tested.
+---
+
+# Versions and updates
+
+Version %VERSION% is tested with React Native %REACT_NATIVE%, and works with %REACT_NATIVE_MIN% and newer.
+
+## Update the package
+
+```sh
+npm install react-native-shortcut-kit@latest
+cd ios && pod install
+```
+
+Then build the app again. The [changelog](/changelog) says what is new.
+
+## How it follows React Native
+
+Every six hours, a workflow on GitHub looks for a new stable version of React Native. If there is one, it
+
+1. creates apps with that version from React Native's own template,
+2. builds them for Android and iOS, with CocoaPods and with Swift Package Manager,
+3. presses the shortcuts in an Android emulator and an iOS simulator, and checks what the app receives,
+4. raises the last number of the version of this package, and publishes it on GitHub and npm.
+
+If one of the tests fails, nothing is published, and an issue says what went wrong. You can look at all runs under
+[Actions](https://github.com/unofficialmohit/react-native-shortcut-kit/actions).
+
+The oldest supported version, %REACT_NATIVE_MIN%, is tested on Android in the same way.
+
+## What the numbers mean
+
+The package follows [Semantic Versioning](https://semver.org). A new last number never needs a change in your code.
+Before version 1.0, a new middle number can, and the changelog then says what to change.

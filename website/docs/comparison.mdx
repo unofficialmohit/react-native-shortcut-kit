@@ -1,0 +1,104 @@
+---
+pageType: doc-wide
+outline: false
+---
+
+# Comparison
+
+How `react-native-shortcut-kit` differs from four other packages for app shortcuts. Everything here was read from their
+code and README on npm in January 2027, in the versions that the table names.
+
+## The short answer
+
+- **No Expo needed.** `expo-quick-actions` needs the `expo` package. In an app without Expo, you have to
+  [install Expo modules](https://docs.expo.dev/bare/installing-expo-modules/) first, which changes the native projects. `react-native-shortcut-kit` needs only React Native, and works in Expo apps too.
+- **No images to add by hand.** With `@rn-org/react-native-shortcuts`, `react-native-quick-actions` and
+  `react-native-quick-actions-shortcuts`, you add each image to the Xcode asset catalog and to the Android resources
+  yourself. Here, you put one PNG into a folder.
+- **No code in `AppDelegate`.** The same three need it to notice a press on iOS.
+
+## Setup
+
+<div className="dw-compare">
+
+|                             | react-native-shortcut-kit | expo-quick-actions | @rn-org/react-native-shortcuts | react-native-quick-actions | react-native-quick-actions-shortcuts |
+| --------------------------- | ------------------------- | ------------------ | ------------------------------ | -------------------------- | ------------------------------------ |
+| Version                     | %VERSION%                 | 6.0.2              | 0.2.0                          | 0.3.13                     | 1.0.2                                |
+| Last release                | [Changelog](/changelog)   | May 2026           | February 2026                  | November 2019              | April 2023                           |
+| Works without Expo          | Yes                       | No                 | Yes                            | Yes                        | Yes                                  |
+| Code in `AppDelegate`       | None                      | None               | Needed                         | Needed                     | Needed                               |
+| Bridging header for Swift   | None                      | None               | Needed                         | Not described              | Not described                        |
+| New Architecture            | TurboModule               | Expo module        | TurboModule                    | Old bridge module          | Old bridge module                    |
+
+</div>
+
+## Icons
+
+<div className="dw-compare">
+
+|                             | react-native-shortcut-kit | expo-quick-actions      | @rn-org/react-native-shortcuts | react-native-quick-actions | react-native-quick-actions-shortcuts |
+| --------------------------- | ------------------------- | ----------------------- | ------------------------------ | -------------------------- | ------------------------------------ |
+| Your own images             | PNGs in a folder          | Listed in `app.json`, then `expo prebuild` | By hand in both native projects | By hand in both native projects | By hand in both native projects |
+| SF Symbols                  | Yes                       | Yes                     | Yes                            | No                         | No                                   |
+| A wrong symbol name         | Type error                | Not noticed             | Not noticed                    |                            |                                      |
+| The 29 icons of iOS         | Yes                       | Yes                     | No                             | Yes                        | No                                   |
+| Icons of Android            | 99                        | No                      | No                             | No                         | No                                   |
+| Image from the web          | Android                   | No                      | No                             | No                         | No                                   |
+| A second icon as a fallback | Yes                       | No                      | No                             | No                         | No                                   |
+
+</div>
+
+## Presses and features
+
+<div className="dw-compare">
+
+|                                    | react-native-shortcut-kit | expo-quick-actions          | @rn-org/react-native-shortcuts | react-native-quick-actions | react-native-quick-actions-shortcuts |
+| ---------------------------------- | ------------------------- | --------------------------- | ------------------------------ | -------------------------- | ------------------------------------ |
+| What the listener gets             | The whole shortcut        | The whole shortcut          | Only the id                    | The whole shortcut         | The whole shortcut                   |
+| Own data                           | Any JSON                  | Texts, numbers and booleans | No                             | One `url`                  | Any object                           |
+| Press without a listener           | Kept for the next one     | Lost, except the first      | Lost, except the first         | Lost, except the first     | Lost, except the first               |
+| Read the current shortcuts         | Yes                       | No                          | One, by its id                 | No                         | Yes                                  |
+| Change a single shortcut           | No, set all               | No, set all                 | Yes                            | No, set all                | No, set all                          |
+| Pin to the Android home screen     | Yes                       | No                          | No                             | No                         | No                                   |
+| Shortcuts before the first start   | No                        | iOS                         | No                             | iOS                        | No                                   |
+| Change the icon of the app         | No                        | Yes                         | No                             | No                         | No                                   |
+| Helper for Expo Router             | No                        | Yes                         | No                             | No                         | No                                   |
+
+</div>
+
+"The first" is the press that started the app. All five give it to you through a function or a value of its own.
+
+## When another one fits better
+
+**expo-quick-actions** is a good choice if your app uses Expo anyway, and you want one of these:
+
+- change the icon of the app itself while it runs
+- static shortcuts on iOS, which are there before the app was opened once
+- the helper that opens a route of Expo Router
+- adaptive icons with your own background color on Android
+
+**@rn-org/react-native-shortcuts** works with the old architecture from React Native 0.72 on, and can add, change or
+remove a single shortcut. Choose it if you cannot use the New Architecture yet.
+
+**react-native-quick-actions** and **react-native-quick-actions-shortcuts** have had no release since 2019 and 2023. Look
+at them only if your app is on a React Native version of that time.
+
+## Move from another package
+
+1. Remove the old package, and its code from `AppDelegate`.
+2. [Install](./guide/installation) this one.
+3. Save your images as PNGs in [`assets/shortcuts`](./guide/icons).
+4. Replace the calls:
+
+| Before                                         | Now                                                                 |
+| ---------------------------------------------- | ------------------------------------------------------------------- |
+| `setItems`, `setShortcutItems`, `setShortcuts` | [`setShortcuts`](./api/functions#setshortcuts)                      |
+| `type`                                         | [`id`](./api/shortcut#id)                                           |
+| `params`, `userInfo`                           | [`data`](./api/shortcut#data)                                       |
+| `iconName`, `icon: 'asset:chat'`               | [`icon`](./api/shortcut#icon), with the PNG in `assets/shortcuts`   |
+| `icon: 'symbol:heart.fill'`                    | `iosSymbol: 'heart.fill'`                                           |
+| `initial`, `popInitialAction`                  | [`getInitialShortcut`](./api/functions#getinitialshortcut)          |
+| A listener in an effect                        | [`useShortcutListener`](./api/functions#useshortcutlistener)        |
+
+Something here is wrong or out of date?
+[Open an issue](https://github.com/unofficialmohit/react-native-shortcut-kit/issues), and it will be corrected.

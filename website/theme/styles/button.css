@@ -1,0 +1,75 @@
+.dw-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 4px 4px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--dw-radius);
+  font: 500 14px/1.5 var(--dw-font-text);
+  text-decoration: none;
+  color: var(--dw-button-text);
+  background: linear-gradient(to right, var(--dw-button-fill) 50%, var(--dw-button-bg) 50%) right / 201% 100% border-box;
+  transition:
+    background-position 0.45s var(--dw-ease),
+    color 0.45s var(--dw-ease);
+}
+
+.dw-button__icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: var(--dw-radius);
+  background: var(--dw-button-icon);
+}
+
+.dw-button--brand {
+  --dw-button-fill: var(--dw-second);
+  --dw-button-fill-text: var(--dw-second-text);
+}
+
+.dw-button--alt {
+  --dw-button-fill: var(--dw-accent);
+  --dw-button-fill-text: #fff;
+}
+
+/* One is always the opposite of the page, the other one has its color and a border */
+.dw-button--brand,
+.dark .dw-button--alt {
+  --dw-button-bg: var(--dw-ink);
+  --dw-button-text: #fff;
+  --dw-button-icon: rgb(255 255 255 / 20%);
+}
+
+.dw-button--alt,
+.dark .dw-button--brand {
+  --dw-button-bg: #fff;
+  --dw-button-text: var(--dw-ink);
+  --dw-button-icon: rgb(21 20 21 / 10%);
+}
+
+.dw-button--alt {
+  border-color: var(--dw-border-soft);
+}
+
+@media (hover: hover) {
+  .dw-button:hover {
+    color: var(--dw-button-fill-text);
+    background-position: left;
+  }
+
+  .dw-button:hover svg {
+    animation: dw-slide 0.45s var(--dw-ease);
+  }
+}
+
+@keyframes dw-slide {
+  45% {
+    transform: translateX(150%);
+  }
+
+  46% {
+    transform: translateX(-150%);
+  }
+}

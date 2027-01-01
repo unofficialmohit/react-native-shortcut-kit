@@ -1,0 +1,27 @@
+# How it works
+
+You do not need this page to use the package. It explains why no native file has to change.
+
+## Android
+
+- **Icons:** the package has a Gradle task that turns the PNGs into resources in five sizes. They go into the build
+  directory of the package, and Gradle merges them into your app. Nothing is written to `android/app/src`.
+- **Presses:** a shortcut opens a small invisible activity of the package. It remembers the press, and then opens your
+  app the way its icon does. Your `MainActivity` does not know about it.
+
+## iOS
+
+- **Icons:** `pod install` adds a build phase to your app, which copies the PNGs into it in two sizes, for @2x and @3x. With Swift
+  Package Manager, the package adds that phase through React Native's autolinking.
+- **Presses:** iOS reports them to the app delegate or the scene delegate. When the app starts, the package adds to
+  these methods while the app runs. If your app has such a method itself, it is still called.
+
+## JavaScript
+
+The package is a TurboModule of the New Architecture. A press that arrives before JavaScript listens is kept on the
+native side, and delivered once.
+
+## What changes in your project
+
+Your `package.json`, the lock files, and for iOS the build phase that `pod install` adds to the Xcode project, as it
+does for other packages. That is all.

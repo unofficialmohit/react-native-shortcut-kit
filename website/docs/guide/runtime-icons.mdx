@@ -1,0 +1,55 @@
+# Change icons at runtime
+
+Call `setShortcuts` again with another icon. It replaces all shortcuts, so pass the ones that stay the same as well.
+
+## On both platforms
+
+PNGs that were in `assets/shortcuts` when the app was built, and [system icons](./system-icons), can be used at any time:
+
+```ts
+import { setShortcuts } from 'react-native-shortcut-kit';
+
+export function showInbox(hasNewMail: boolean) {
+  return setShortcuts([
+    {
+      id: 'inbox',
+      title: 'Inbox',
+      iosSymbol: hasNewMail ? 'envelope.badge' : 'envelope',
+      androidSystemIcon: hasNewMail ? 'ic_dialog_email' : 'sym_action_email',
+    },
+  ]);
+}
+```
+
+## An image that is not in the app, on Android
+
+`androidImage` loads an image when the shortcut is set. It needs no new build:
+
+```ts
+await setShortcuts([
+  {
+    id: 'profile',
+    title: 'My profile',
+    androidImage: { uri: 'https://example.com/photo.png' },
+    androidSystemIcon: 'ic_menu_myplaces',
+  },
+]);
+```
+
+| Value                                        | Image                                              |
+| -------------------------------------------- | -------------------------------------------------- |
+| `require('./profile.png')`                   | An image of your JavaScript code                   |
+| `{ uri: 'https://…' }`                       | An image from the web                              |
+| `{ uri: 'file://…' }`, `{ uri: 'content://…' }` | A file on the phone, such as a photo that was picked |
+| `{ uri: 'data:image/png;base64,…' }`         | The image itself, as base64                        |
+
+- The shortcuts change when all images are loaded. A server that does not answer is given up after 10 seconds.
+- If an image cannot be loaded, the [next icon](./icons#if-an-icon-is-missing) of the shortcut is used. Add one for
+  phones that are offline.
+- `getShortcuts` and listeners do not return `androidImage`. Keep the address in `data` if you need it later.
+- Android blocks addresses that start with `http://` unless your app allows them. Use `https://`.
+
+## Why not on iOS?
+
+iOS accepts only images that are part of the app, and its own symbols. No package can change that. `androidImage` has no
+effect there, so name an `icon` or an `iosSymbol` too.

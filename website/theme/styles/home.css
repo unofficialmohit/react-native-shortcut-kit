@@ -1,0 +1,355 @@
+/* A glow in the corners, --dw-glow-1 on top and --dw-glow-2 below on the right, with dashed shapes and grain on it */
+#__rspress_root:has(.dw-hero) {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+#__rspress_root:has(.dw-hero)::before,
+#__rspress_root:has(.dw-hero)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+
+#__rspress_root:has(.dw-hero)::before {
+  background:
+    radial-gradient(ellipse 58vw 520px at 100% 0, var(--dw-glow-1), transparent),
+    radial-gradient(ellipse 52vw 400px at 100% 100%, var(--dw-glow-2), transparent),
+    radial-gradient(ellipse 52vw 400px at 0 100%, var(--dw-glow-1), transparent);
+}
+
+#__rspress_root:has(.dw-hero)::after {
+  background: var(--dw-shape);
+  mask:
+    url('../assets/noise.svg'),
+    radial-gradient(ellipse 55vw 480px at 100% 0, #000, transparent),
+    linear-gradient(to top, #000, transparent 420px);
+  mask-composite: intersect, add;
+  opacity: 0.35;
+}
+
+.dark #__rspress_root:has(.dw-hero)::after {
+  opacity: 0.2;
+}
+
+html:root .rp-home-background {
+  top: var(--rp-nav-height);
+  height: 460px;
+  background: var(--dw-shape);
+  mask: url('../assets/hero-shape.svg') top center / 1440px no-repeat;
+  filter: none;
+}
+
+/* The title on the left, the text lower on the right */
+.dw-hero {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 32px 64px;
+  max-width: var(--dw-page);
+  margin: 0 auto;
+  padding: 64px 8px 56px;
+}
+
+.dw-hero__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 32px;
+  font: 500 32px/1.2 var(--dw-font-head);
+  letter-spacing: -0.04em;
+}
+
+.dw-hero h1 {
+  max-width: 11em;
+  margin: 0;
+  font-size: 64px;
+  font-weight: 400 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.05em !important;
+  text-wrap: balance;
+}
+
+/* Starts about where the title ends */
+.dw-hero__text {
+  align-self: end;
+  padding-top: 208px;
+}
+
+.dw-hero__text p {
+  margin: 0 0 32px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--dw-text-soft);
+}
+
+.dw-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* Dashed cards */
+.dw-features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: var(--dw-page);
+  margin: 0 auto;
+  padding: 0 8px;
+}
+
+.dw-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 32px;
+  border: 1px dashed var(--dw-border);
+  border-radius: var(--dw-radius);
+  color: var(--dw-text);
+  text-decoration: none;
+  transition:
+    border-color 0.3s var(--dw-ease),
+    color 0.3s var(--dw-ease);
+}
+
+.dw-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background: radial-gradient(ellipse at 100% 0, var(--dw-accent-soft), transparent 75%);
+  transition: opacity 0.3s var(--dw-ease);
+}
+
+.dw-card:hover {
+  color: var(--dw-accent-text);
+  border-color: var(--dw-accent);
+}
+
+.dw-card:hover::before {
+  opacity: 1;
+}
+
+.dw-card__icon {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 32px;
+  background: var(--dw-accent-text);
+  mask: center / contain no-repeat;
+}
+
+.dw-card h2 {
+  margin: 0 0 48px;
+  font-size: 20px;
+}
+
+.dw-card p {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--dw-text-soft);
+}
+
+/* Code samples */
+.dw-showcase {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 32px 64px;
+  max-width: var(--dw-page);
+  margin: 96px auto 0;
+  padding: 0 8px;
+}
+
+.dw-showcase h2 {
+  margin: 0 0 24px;
+  font-size: 40px;
+  text-wrap: balance;
+}
+
+.dw-showcase__text p {
+  margin: 0 0 24px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--dw-text-soft);
+}
+
+.dw-showcase__text a {
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.dw-showcase__code {
+  min-width: 0;
+  font-size: 14px;
+}
+
+.dw-showcase__code > :first-child {
+  margin-top: 0;
+}
+
+/* The dark banner is the same in both modes */
+.dw-banner {
+  max-width: calc(var(--dw-page) - 16px);
+  margin: 96px auto 0;
+  padding: 64px 48px;
+  border-radius: 4px;
+  color: #fff;
+  background:
+    url('../assets/banner.svg') right -56px center / auto 100% no-repeat,
+    linear-gradient(100deg, var(--dw-banner-from), var(--dw-banner-to));
+}
+
+.dw-banner h2 {
+  max-width: 11em;
+  margin: 0 0 32px;
+  font-size: 40px;
+}
+
+.dw-banner p {
+  max-width: 22em;
+  margin: 0 0 32px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--dw-banner-text);
+}
+
+.dw-banner .dw-button {
+  --dw-button-bg: #fff;
+  --dw-button-text: var(--dw-ink);
+  --dw-button-icon: rgb(21 20 21 / 10%);
+}
+
+/* The footer, with the name in large outlined letters */
+.dw-footer {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: var(--dw-page);
+  margin: 0 auto;
+  padding: 56px 8px 190px;
+}
+
+.dw-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 500 20px/1 var(--dw-font-head);
+  letter-spacing: -0.04em;
+}
+
+.dw-footer__note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--dw-text-soft);
+}
+
+.dw-footer__word {
+  position: absolute;
+  bottom: -0.3em;
+  left: 50%;
+  z-index: -1;
+  margin: 0;
+  font: 600 min(200vw / var(--dw-letters), 2900px / var(--dw-letters), 300px) / 1 var(--dw-font-head);
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--dw-accent-text);
+  opacity: 0.3;
+  transform: translateX(-50%);
+  user-select: none;
+}
+
+@media (max-width: 960px) {
+  .dw-hero,
+  .dw-showcase {
+    grid-template-columns: 1fr;
+  }
+
+  .dw-hero h1 {
+    font-size: 48px;
+  }
+
+  .dw-hero__text {
+    padding-top: 0;
+  }
+
+  .dw-features {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dw-banner {
+    margin-inline: 8px;
+    background:
+      linear-gradient(90deg, var(--dw-banner-from), transparent 130%),
+      url('../assets/banner.svg') right -180px center / auto 100% no-repeat,
+      var(--dw-banner-to);
+  }
+}
+
+@media (max-width: 640px) {
+  html:root .rp-home-background {
+    mask-position: top right;
+    mask-size: 720px;
+  }
+
+  .dw-hero {
+    gap: 24px;
+    padding: 32px 16px;
+    text-align: center;
+  }
+
+  .dw-hero__brand,
+  .dw-hero__actions {
+    justify-content: center;
+  }
+
+  .dw-hero__brand {
+    gap: 8px;
+    margin-bottom: 24px;
+    font-size: 24px;
+  }
+
+  .dw-hero h1 {
+    margin-inline: auto;
+    font-size: 36px;
+  }
+
+  .dw-features {
+    grid-template-columns: 1fr;
+  }
+
+  .dw-card h2 {
+    margin-bottom: 32px;
+  }
+
+  .dw-showcase {
+    margin-top: 64px;
+  }
+
+  .dw-showcase h2,
+  .dw-banner h2 {
+    font-size: 28px;
+  }
+
+  /* The art is below the text */
+  .dw-banner {
+    margin-top: 64px;
+    padding: 32px 24px 196px;
+    background:
+      url('../assets/banner.svg') right -40px bottom / auto 190px no-repeat,
+      linear-gradient(var(--dw-banner-from), var(--dw-banner-to));
+  }
+
+  .dw-footer {
+    flex-direction: column;
+    padding-bottom: 96px;
+  }
+}

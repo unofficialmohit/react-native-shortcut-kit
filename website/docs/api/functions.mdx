@@ -1,0 +1,122 @@
+# Functions
+
+Everything that `react-native-shortcut-kit` exports. All functions throw an error if the
+[native code is missing](../guide/troubleshooting#the-native-code-is-missing); those that return a promise reject with
+it.
+
+## setShortcuts
+
+```ts
+function setShortcuts(shortcuts: readonly Shortcut[]): Promise<void>;
+```
+
+Replaces all shortcuts of the app icon with [these](./shortcut). The first one is the closest to the app icon. They stay
+until the next call, also after the app was closed or the phone restarted.
+
+```ts
+await setShortcuts([
+  { id: 'chat', title: 'New chat', icon: 'chat' },
+  { id: 'cart', title: 'Open cart', icon: 'cart' },
+]);
+```
+
+Resolves when the shortcuts have changed. With [`androidImage`](../guide/runtime-icons), that is after the images were
+loaded.
+
+Rejects if a shortcut has no `id` or no `title`, if two have the same `id`, or if Android cannot store
+[that many](../guide/limits#number-of-shortcuts).
+
+## getShortcuts
+
+```ts
+function getShortcuts(): Promise<Shortcut[]>;
+```
+
+Returns the current shortcuts, as they were passed to `setShortcuts`, but without `androidImage`.
+
+```ts
+const shortcuts = await getShortcuts();
+await setShortcuts(shortcuts.filter(({ id }) => id !== 'cart'));
+```
+
+## clearShortcuts
+
+```ts
+function clearShortcuts(): Promise<void>;
+```
+
+Removes all shortcuts, for example after a logout. Those that the user has pinned to the home screen stay there.
+
+## useShortcutListener
+
+```ts
+function useShortcutListener(listener: (shortcut: Shortcut) => void): void;
+```
+
+Calls `listener` for every press while the component is mounted. This includes the press that started the app, and one
+that came while nothing was listening. It always calls the `listener` of the last render, so you need no `useCallback`.
+
+```tsx
+useShortcutListener(({ id, data }) => {
+  console.log('Pressed', id, data);
+});
+```
+
+## addShortcutListener
+
+```ts
+function addShortcutListener(listener: (shortcut: Shortcut) => void): {
+  remove(): void;
+};
+```
+
+The same outside of components. Call `remove()` to stop.
+
+```ts
+const subscription = addShortcutListener(({ id }) => console.log(id));
+subscription.remove();
+```
+
+If there are several listeners, each of them gets every press.
+
+## getInitialShortcut
+
+```ts
+function getInitialShortcut(): Shortcut | null;
+```
+
+Returns the shortcut that started the app, or `null` if it was started in another way. Answers at once, and gives the
+same answer for as long as the app runs. Listeners receive this shortcut as well, so
+[handle it in one place](../guide/presses#choose-the-first-screen).
+
+## canPinShortcuts
+
+```ts
+function canPinShortcuts(): boolean;
+```
+
+Whether `pinShortcut` works on this phone. It needs Android 8 and a launcher that supports it. Always `false` on iOS.
+
+## pinShortcut
+
+```ts
+function pinShortcut(shortcut: Shortcut): Promise<boolean>;
+```
+
+Asks the user to [add a shortcut to the home screen](../guide/pinned-shortcuts). Resolves with `true` if they were
+asked, and with `false` if this phone cannot do that. Android does not tell whether the user agreed.
+
+```ts
+await pinShortcut({ id: 'chat', title: 'New chat', icon: 'chat' });
+```
+
+## Types
+
+`Shortcut`, `ShortcutListener`, `ShortcutSubscription`, `SFSymbol`, `IosSystemIcon` and `AndroidSystemIcon` are exported
+as well:
+
+```ts
+import type { Shortcut } from 'react-native-shortcut-kit';
+
+const chat: Shortcut = { id: 'chat', title: 'New chat' };
+```

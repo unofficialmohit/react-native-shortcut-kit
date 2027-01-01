@@ -1,0 +1,36 @@
+# Pin to the home screen
+
+Android can put a shortcut on the home screen, next to the app icons. This needs Android 8 or newer, and a launcher that
+supports it. iOS has no such feature.
+
+```tsx
+import { Button } from 'react-native';
+import { canPinShortcuts, pinShortcut } from 'react-native-shortcut-kit';
+
+export function PinChat() {
+  if (!canPinShortcuts()) {
+    return null;
+  }
+  return (
+    <Button
+      title="Add chat to the home screen"
+      onPress={() =>
+        pinShortcut({
+          id: 'chat',
+          title: 'New chat',
+          icon: 'chat',
+          data: { screen: 'Chat' },
+        })
+      }
+    />
+  );
+}
+```
+
+Android shows a dialog, and the user decides. `pinShortcut` resolves with `true` if the user was asked. Android does not
+tell whether they agreed.
+
+- A pinned shortcut does not have to be in `setShortcuts`.
+- Presses arrive at the [same listeners](./presses) as all others.
+- Pinned shortcuts stay when you call `clearShortcuts`. Only the user can remove them.
+- All [icons](./icons) work, and so does [`androidImage`](./runtime-icons#an-image-that-is-not-in-the-app-on-android).

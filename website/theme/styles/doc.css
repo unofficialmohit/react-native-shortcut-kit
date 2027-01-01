@@ -1,0 +1,126 @@
+html:root {
+  --shiki-token-comment: var(--dw-text-faint);
+
+  .rp-doc {
+    line-height: 1.5;
+  }
+
+  .rp-doc :not(pre) > code {
+    padding: 0.1em 0.3em;
+    border: none;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  /* Code in a heading looks like the heading */
+  .rp-doc :is(h1, h2, h3, h4) code {
+    padding: 0;
+    font: inherit;
+    background: none;
+  }
+
+  /* `==` in a list of packages has to stay two characters */
+  pre,
+  code {
+    font-variant-ligatures: none;
+  }
+
+  .rp-doc :is(p, li, td) > a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .rp-doc a:hover {
+    color: var(--dw-accent-text);
+  }
+
+  .rp-llms-button {
+    height: 26px;
+    padding-inline: 10px;
+    border-radius: var(--dw-radius);
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  .rp-llms-button:hover {
+    border-color: var(--dw-accent-text);
+    color: var(--dw-accent-text);
+    background: none;
+    box-shadow: none;
+  }
+
+  /* Boxes have only a colored line on the left */
+  .rp-callout {
+    --dw-line: var(--dw-note);
+    padding: 8px 20px;
+    border: none;
+    border-left: 2px solid var(--dw-line);
+    border-radius: 0;
+    color: var(--dw-text);
+    background: none;
+  }
+
+  .rp-callout--tip {
+    --dw-line: var(--dw-success);
+  }
+
+  .rp-callout--info {
+    --dw-line: var(--dw-accent);
+  }
+
+  .rp-callout--warning {
+    --dw-line: var(--dw-warning);
+  }
+
+  .rp-callout--danger {
+    --dw-line: var(--dw-danger);
+  }
+
+  .rp-callout__title {
+    font-weight: 500;
+    color: var(--dw-text);
+  }
+
+  .rp-callout__title::before {
+    content: none;
+  }
+
+  .rp-callout :not(pre) > code {
+    color: inherit;
+    background: var(--dw-surface-strong);
+  }
+
+  /* A table without a header is a list of terms */
+  .rp-doc table:has(th):not(:has(th:not(:empty))) thead {
+    display: none;
+  }
+
+  /* Tables that compare packages: the names of the rows stay in view, and the first package stands out */
+  .dw-compare table {
+    font-size: 14px;
+    overflow: visible; /* `hidden` would be what the sticky column sticks to */
+  }
+
+  .dw-compare :is(th, td) {
+    min-width: 124px;
+    padding: 8px 12px;
+  }
+
+  .dw-compare :is(th, td):first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    font-weight: 500;
+    background: var(--dw-bg);
+  }
+
+  .dw-compare th:first-child {
+    background: var(--dw-surface-strong);
+  }
+
+  .dw-compare td:nth-child(2) {
+    font-weight: 500;
+    background: var(--dw-accent-soft);
+  }
+}

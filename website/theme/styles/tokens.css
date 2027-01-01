@@ -1,0 +1,98 @@
+/*
+ * The colors of React Native, from the stylesheet of its website:
+ * https://github.com/facebook/react-native-website/blob/main/website/src/css/customTheme.scss
+ *   #61dafb brand, #087ea4 and #58c4dc logo and buttons in the light and the dark mode,
+ *   #20232a, #282c34 and #19191f dark backgrounds, #f6f7f9, #dfe1e6, #404756 and #6c707b grays
+ * `npm run contrast` checks that all text stays readable.
+ */
+html:root {
+  --dw-accent: #087ea4;
+  --dw-accent-text: #087ea4;
+  --dw-accent-soft: rgb(8 126 164 / 14%);
+  --dw-second: #61dafb;
+  --dw-second-text: #20232a;
+  --dw-glow-1: rgb(97 218 251 / 48%);
+  --dw-glow-2: rgb(8 126 164 / 34%);
+
+  --dw-bg: #ffffff;
+  --dw-surface: #f6f7f9;
+  --dw-surface-strong: #e8eaee;
+  --dw-border: #c9cdd5;
+  --dw-border-soft: #dfe1e6;
+  --dw-text: #1a1c20;
+  --dw-text-soft: #404756;
+  --dw-text-faint: #646873;
+  --dw-ink: #20232a;
+
+  --dw-shape: #087ea4;
+  --dw-banner-from: #0a4257;
+  --dw-banner-to: #20232a;
+  --dw-banner-text: #d5e4ea;
+
+  --dw-success: #2fc717;
+  --dw-warning: #ffb14c;
+  --dw-danger: #fa7171;
+  --dw-note: #838289;
+
+  --dw-font-head: 'Host Grotesk Variable', Arial, sans-serif;
+  --dw-font-text: 'Inter Variable', Arial, sans-serif;
+  --dw-font-code: 'Fira Code', monospace;
+
+  --dw-radius: 2px;
+  --dw-page: 72rem;
+  --dw-ease: cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+html:root.dark {
+  --dw-accent-text: #58c4dc;
+  --dw-accent-soft: rgb(97 218 251 / 18%);
+  --dw-glow-1: rgb(97 218 251 / 24%);
+  --dw-glow-2: rgb(8 126 164 / 42%);
+  --dw-bg: #19191f;
+  --dw-surface: #20232a;
+  --dw-surface-strong: #323640;
+  --dw-border: #565b67;
+  --dw-border-soft: #363a44;
+  --dw-text: #ffffff;
+  --dw-text-soft: #cdd0d6;
+  --dw-text-faint: #9da1ab;
+}
+
+/* The same values for Rspress. Its own rules for the dark mode have the same weight, so both are named. */
+html:root,
+html:root.dark {
+  --rp-c-bg: var(--dw-bg);
+  --rp-c-bg-soft: var(--dw-surface);
+  --rp-c-bg-mute: var(--dw-surface-strong);
+  --rp-c-divider: var(--dw-border);
+  --rp-c-divider-light: var(--dw-border-soft);
+  --rp-c-text-0: var(--dw-text);
+  --rp-c-text-1: var(--dw-text);
+  --rp-c-text-2: var(--dw-text-soft);
+  --rp-c-text-3: var(--dw-text-faint);
+  --rp-c-text-4: var(--dw-text-faint);
+  --rp-c-brand: var(--dw-accent-text);
+  --rp-c-brand-light: var(--dw-accent-text);
+  --rp-c-brand-lighter: var(--dw-accent-text);
+  --rp-c-brand-dark: var(--dw-accent-text);
+  --rp-c-brand-darker: var(--dw-accent-text);
+  --rp-c-brand-tint: var(--dw-accent-soft);
+  --rp-c-link: var(--dw-text);
+  --rp-c-text-code: var(--dw-text);
+  --rp-c-text-code-bg: var(--dw-border-soft);
+  --rp-code-block-bg: var(--dw-surface);
+  --rp-code-title-bg: var(--dw-surface-strong);
+  --rp-code-block-border: none;
+  --rp-code-block-shadow: none;
+
+  --rp-font-family-base: var(--dw-font-text);
+  --rp-font-family-mono: var(--dw-font-code);
+
+  --rp-nav-height: 48px;
+  --rp-sidebar-width: 296px;
+  --rp-radius: 4px;
+  --rp-radius-small: 2px;
+  --rp-radius-large: 4px;
+
+  --rp-home-background-bg: none;
+}

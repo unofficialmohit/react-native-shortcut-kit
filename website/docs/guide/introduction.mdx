@@ -1,0 +1,42 @@
+# Introduction
+
+`react-native-shortcut-kit` adds shortcuts to the icon of your React Native app. They are in the menu that opens when
+someone holds the app icon, on Android and iOS. On Android, they can also be on the home screen, next to the app icons.
+
+Android calls them app shortcuts, and iOS calls them Home Screen quick actions.
+
+## What it does for you
+
+- **You write only JavaScript.** There is nothing to add to `MainActivity`, `AppDelegate`, `SceneDelegate`, the
+  manifest, `Info.plist`, the Xcode project or a Gradle file.
+- **Icons come from a folder.** You put PNGs into `assets/shortcuts`. They become part of the app when Gradle or Xcode
+  builds it.
+- **System icons need no file.** SF Symbols, the icons of iOS and the icons of Android have types for their names.
+- **Icons can change while the app runs.** On Android, this can also be an image from the web.
+- **Every press arrives.** If a shortcut starts the app, the press waits until your code listens.
+
+## Requirements
+
+|              |                                                                   |
+| ------------ | ----------------------------------------------------------------- |
+| React Native | %REACT_NATIVE_MIN% or newer, with the New Architecture                          |
+| Android      | 7.1 (API 25) or newer. Older versions ignore shortcuts            |
+| iOS          | The oldest version that your version of React Native supports     |
+| Expo         | Not needed. Works in development builds, but not in Expo Go       |
+
+Version %VERSION% is tested with React Native %REACT_NATIVE%.
+
+## When not to use it
+
+- **You test only in Expo Go.** It cannot load packages with native code.
+- **Your app uses the old architecture.** This package is a TurboModule and has no version for the old bridge.
+- **You want to change the icon of the app itself.** This package changes the shortcuts, not the app icon.
+- **The shortcuts have to exist before the app was opened once.** They are set from JavaScript, so they appear after the
+  first start.
+
+The [comparison](../comparison) says which other package fits in some of these cases.
+
+## Next
+
+- [Installation](./installation)
+- [Your first shortcut](./first-shortcut)

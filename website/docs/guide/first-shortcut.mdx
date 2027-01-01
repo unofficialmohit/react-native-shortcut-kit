@@ -1,0 +1,61 @@
+# Your first shortcut
+
+This page adds a shortcut with an icon, and reacts when someone presses it.
+
+## 1. Add an icon
+
+Create the folder `assets/shortcuts` next to your `package.json`, and save a PNG in it. Use a transparent background and
+at least 192 × 192 pixels.
+
+```
+your-app/
+├── assets/
+│   └── shortcuts/
+│       └── chat.png
+└── package.json
+```
+
+No PNG at hand? Leave out `icon` in the next step, and use
+`iosSymbol: 'message.fill', androidSystemIcon: 'sym_action_chat'` instead.
+
+## 2. Set the shortcut and listen
+
+```tsx title="App.tsx"
+import { useEffect } from 'react';
+import { Text } from 'react-native';
+import { setShortcuts, useShortcutListener } from 'react-native-shortcut-kit';
+
+export default function App() {
+  useEffect(() => {
+    setShortcuts([
+      { id: 'chat', title: 'New chat', icon: 'chat', data: { screen: 'Chat' } },
+    ]);
+  }, []);
+
+  useShortcutListener(({ id, data }) => {
+    console.log('Pressed', id, data);
+  });
+
+  return <Text>Hold the app icon</Text>;
+}
+```
+
+`icon: 'chat'` is the name of the file without `.png`. `data` is yours: you get it back with the press.
+
+## 3. Build and try it
+
+```sh
+npx react-native run-android
+npx react-native run-ios
+```
+
+Open the app once, go to the home screen, and hold the app icon. Press **New chat**. The app opens, and the log shows
+`Pressed chat { screen: 'Chat' }`.
+
+The shortcuts stay after the app is closed and after the phone restarts. Call `setShortcuts` again only when something
+changes, such as after a login.
+
+## Next
+
+- [More about icons](./icons)
+- [Open a screen when a shortcut is pressed](./presses#with-react-navigation)

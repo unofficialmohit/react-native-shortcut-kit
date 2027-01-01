@@ -1,0 +1,96 @@
+# Handle a press
+
+Use the hook in a component that stays mounted, such as the root of your app:
+
+```tsx title="App.tsx"
+import { useShortcutListener } from 'react-native-shortcut-kit';
+
+export default function App() {
+  useShortcutListener(({ id, data }) => {
+    console.log('Pressed', id, data);
+  });
+  // ...
+}
+```
+
+It receives every press, whether the app was open, in the background or closed.
+
+## If your app is not ready yet
+
+While nothing listens, the last press is kept for the next listener. You can therefore listen later, for example after
+the user has logged in:
+
+```tsx
+function Home() {
+  // Receives the press that started the app, also if the login came in between
+  useShortcutListener(openScreen);
+  // ...
+}
+```
+
+Only one press is kept. If someone presses a second shortcut before you listen, you get the second one.
+
+## With React Navigation
+
+Start to listen when the navigation is ready:
+
+```tsx title="App.tsx"
+import { useState } from 'react';
+import {
+  NavigationContainer,
+  useNavigationContainerRef,
+} from '@react-navigation/native';
+import { useShortcutListener } from 'react-native-shortcut-kit';
+
+// The names of your screens, and their parameters
+type Screens = { Home: undefined; Chat: undefined };
+
+export default function App() {
+  const navigation = useNavigationContainerRef<Screens>();
+  const [isReady, setIsReady] = useState(false);
+
+  return (
+    <NavigationContainer ref={navigation} onReady={() => setIsReady(true)}>
+      {isReady && (
+        <Shortcuts onPress={(screen) => navigation.navigate(screen)} />
+      )}
+      {/* Your navigators */}
+    </NavigationContainer>
+  );
+}
+
+function Shortcuts({ onPress }: { onPress: (screen: keyof Screens) => void }) {
+  useShortcutListener(({ data }) => onPress(data?.screen));
+  return null;
+}
+```
+
+Give each shortcut the name of its screen: `data: { screen: 'Chat' }`.
+
+## Choose the first screen
+
+`getInitialShortcut` returns the shortcut that started the app, or `null`. It answers at once, so you can use it while
+the first screen is rendered:
+
+```tsx
+import { getInitialShortcut } from 'react-native-shortcut-kit';
+
+const firstScreen = getInitialShortcut()?.data?.screen ?? 'Home';
+```
+
+:::warning
+Listeners receive this shortcut as well. Handle it in one of the two places, or the screen opens twice.
+:::
+
+## Outside of components
+
+```ts
+import { addShortcutListener } from 'react-native-shortcut-kit';
+
+const subscription = addShortcutListener(({ id }) => {
+  console.log('Pressed', id);
+});
+
+// Later
+subscription.remove();
+```

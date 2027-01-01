@@ -1,0 +1,30 @@
+{
+  "name": "react-native-shortcut-kit-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "rspress dev",
+    "build": "rspress build",
+    "preview": "rspress preview",
+    "check": "tsc --project .",
+    "check-links": "node scripts/check-links.js",
+    "contrast": "node scripts/contrast.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/host-grotesk": "6.0.1",
+    "@fontsource-variable/inter": "6.0.2",
+    "@fontsource/fira-code": "6.0.1",
+    "@rspress/core": "2.2.1",
+    "pixelarticons": "2.4.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "typescript": "7.1.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

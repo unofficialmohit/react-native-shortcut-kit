@@ -1,0 +1,87 @@
+import { Tab, Tabs } from '@rspress/core/theme-original';
+
+# Installation
+
+Install the package, install the Pods for iOS, and build the app again. No native file has to change.
+
+## React Native
+
+<Tabs groupId="manager">
+<Tab label="npm">
+
+```sh
+npm install react-native-shortcut-kit
+```
+
+</Tab>
+<Tab label="Yarn">
+
+```sh
+yarn add react-native-shortcut-kit
+```
+
+</Tab>
+<Tab label="pnpm">
+
+```sh
+pnpm add react-native-shortcut-kit
+```
+
+</Tab>
+<Tab label="Bun">
+
+```sh
+bun add react-native-shortcut-kit
+```
+
+</Tab>
+</Tabs>
+
+React Native links the package by itself on Android. For iOS, run one of these in your project:
+
+<Tabs groupId="ios">
+<Tab label="CocoaPods">
+
+```sh
+cd ios && pod install
+```
+
+</Tab>
+<Tab label="Swift Package Manager">
+
+```sh
+cd ios && npx react-native spm
+```
+
+</Tab>
+</Tabs>
+
+Then build the app:
+
+```sh
+npx react-native run-android
+npx react-native run-ios
+```
+
+:::warning
+Reloading JavaScript is not enough after the installation. Without a new build, the app says that
+[the native code is missing](./troubleshooting#the-native-code-is-missing).
+:::
+
+## Expo
+
+Expo is not needed. If your app uses it, you need a
+[development build](https://docs.expo.dev/develop/development-builds/introduction/), because Expo Go cannot load
+packages with native code.
+
+```sh
+npx expo install react-native-shortcut-kit
+npx expo run:android
+npx expo run:ios
+```
+
+There is no config plugin to add to `app.json`.
+
+## Next
+
+- [Your first shortcut](./first-shortcut)

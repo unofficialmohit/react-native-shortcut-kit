@@ -1,0 +1,155 @@
+/* Rspress loads its own rules after these, so all of these need more weight: that's what the nesting is for */
+html:root {
+  /* The bar at the top */
+  .rp-nav__title__link {
+    font: 500 20px/1 var(--dw-font-head);
+    letter-spacing: -0.04em;
+  }
+
+  .rp-nav__title__logo {
+    min-width: 0;
+    margin-right: 8px;
+  }
+
+  .rp-nav__title img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .rp-nav-menu-item {
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  .rp-nav-menu-item:hover,
+  .rp-nav-menu-item--active {
+    color: var(--dw-accent-text);
+  }
+
+  .rp-search-button:not(.rp-search-button--mobile) {
+    height: 30px;
+    padding: 4px 4px 4px 6px;
+    border-color: var(--dw-border-soft);
+    border-radius: var(--dw-radius);
+    background: var(--dw-bg);
+  }
+
+  .rp-search-button__icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .rp-search-button__word {
+    font-weight: 400;
+  }
+
+  .rp-search-button__hotkey {
+    margin-left: 24px;
+    border-radius: var(--dw-radius);
+    background: var(--dw-border-soft);
+  }
+
+  /* Square icon buttons that fill with the accent from the left */
+  .rp-social-links {
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .rp-social-links__item,
+  .rp-switch-appearance {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: var(--dw-radius);
+    color: var(--dw-text);
+    background: linear-gradient(to right, var(--dw-accent) 50%, var(--dw-border-soft) 50%) right / 201% 100%;
+    transition:
+      background-position 0.45s var(--dw-ease),
+      color 0.45s var(--dw-ease);
+  }
+
+  .rp-social-links__icon {
+    width: 16px;
+    height: 16px;
+    color: inherit;
+  }
+
+  .rp-switch-appearance svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (hover: hover) {
+    .rp-social-links__item:hover,
+    .rp-switch-appearance:hover {
+      color: #fff;
+      background-position: left;
+    }
+  }
+
+  /* The list of pages on the left: plain lines, the current one in the accent with a line at the edge */
+  .rp-doc-layout__sidebar {
+    padding-inline: 0;
+    scrollbar-width: none;
+  }
+
+  .rp-sidebar-item {
+    margin-top: 0;
+    padding-block: 2.5px;
+    border-radius: 0;
+    color: var(--dw-text-soft);
+  }
+
+  .rp-sidebar-item:hover {
+    background: var(--dw-surface);
+  }
+
+  .rp-sidebar-item--active,
+  .rp-sidebar-item--active:hover {
+    position: relative;
+    color: var(--dw-accent-text);
+    background: none;
+  }
+
+  .rp-sidebar-item--active::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 1px;
+    background: var(--dw-accent-text);
+  }
+
+  .rp-sidebar-item--active .rp-sidebar-item__left::before {
+    content: none;
+  }
+
+  /* The contents of the page on the right */
+  .rp-outline__title {
+    font-weight: 500;
+  }
+
+  .rp-progress-circle {
+    display: none;
+  }
+
+  .rp-toc-item {
+    margin-top: 8px;
+  }
+
+  .rp-toc-item__text {
+    font-size: 13px;
+  }
+
+  .rp-toc-item--active::before {
+    background: var(--dw-text);
+  }
+
+  /* The search window */
+  .rp-search-panel__modal {
+    border: 1px solid var(--dw-border);
+    border-radius: 4px;
+  }
+}

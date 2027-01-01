@@ -6,6 +6,9 @@ screen.
 Drop your icons into a folder as PNGs and write only JavaScript. The icons become part of the app when it is built, so
 you never have to open the `android` or `ios` directory.
 
+**[Website with all docs](https://react-native-shortcut-kit.github.io/)** ·
+[Comparison with other packages](https://react-native-shortcut-kit.github.io/comparison)
+
 ```tsx
 import { setShortcuts, useShortcutListener } from 'react-native-shortcut-kit';
 
@@ -177,8 +180,11 @@ import {
 } from '@react-navigation/native';
 import { useShortcutListener } from 'react-native-shortcut-kit';
 
+// The names of your screens, and their parameters
+type Screens = { Home: undefined; Chat: undefined };
+
 export default function App() {
-  const navigation = useNavigationContainerRef();
+  const navigation = useNavigationContainerRef<Screens>();
   const [isReady, setIsReady] = useState(false);
 
   return (
@@ -191,7 +197,7 @@ export default function App() {
   );
 }
 
-function Shortcuts({ onPress }) {
+function Shortcuts({ onPress }: { onPress: (screen: keyof Screens) => void }) {
   useShortcutListener(({ data }) => onPress(data?.screen));
   return null;
 }

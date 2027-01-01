@@ -1,0 +1,37 @@
+import { Tab, Tabs } from '@rspress/core/theme-original';
+
+```tsx title="App.tsx"
+import {
+  setShortcuts,
+  useShortcutListener,
+} from 'react-native-shortcut-kit';
+
+// Uses assets/shortcuts/chat.png
+setShortcuts([{ id: 'chat', title: 'New chat', icon: 'chat' }]);
+
+export default function App() {
+  useShortcutListener(({ id }) => {
+    console.log('Pressed', id);
+  });
+  // ...
+}
+```
+
+<Tabs groupId="project">
+<Tab label="React Native">
+
+```sh
+npm install react-native-shortcut-kit
+cd ios && pod install
+```
+
+</Tab>
+<Tab label="Expo">
+
+```sh
+npx expo install react-native-shortcut-kit
+npx expo run:ios
+```
+
+</Tab>
+</Tabs>

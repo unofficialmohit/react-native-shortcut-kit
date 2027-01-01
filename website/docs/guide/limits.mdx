@@ -1,0 +1,34 @@
+# Limits
+
+What Android and iOS allow, whichever package you use.
+
+## Number of shortcuts
+
+Launchers show about four. iOS leaves out the rest, and Android shows as many as the launcher has room for. Put the most
+important one first: it is the closest to the app icon.
+
+Android also limits how many an app can store, which is 15 on most phones. `setShortcuts` rejects if there are more.
+
+## Length of the text
+
+Launchers cut off long titles. Keep them to one or two words. `subtitle` is a second line, and only iOS shows it.
+
+## Icons on iOS
+
+- They have one color, which iOS chooses. Only the shape of a PNG counts.
+- They have to be part of the app, or one of the symbols of iOS. An image from the web is not possible.
+
+## Changes in the background
+
+Android limits how often an app can change its shortcuts while it is in the background. In the foreground, there is no
+limit.
+
+## First start
+
+The shortcuts are set from JavaScript, so they appear after the app was opened once. They then stay until you change
+them, or the app is uninstalled.
+
+## Data
+
+`data` has to be something that can be written as JSON. Functions and class instances get lost, and a `Date` becomes a
+text. Keep it small, such as the name of a screen and an id.

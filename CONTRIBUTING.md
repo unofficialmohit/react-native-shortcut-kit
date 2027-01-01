@@ -49,15 +49,16 @@ tests/device/ios.sh ../shortcut-app
 
 ## Layout
 
-| Path             | Content                                                                         |
-| ---------------- | ------------------------------------------------------------------------------- |
-| `src`            | JavaScript side. `NativeShortcutKit.ts` describes the native module             |
-| `android`, `ios` | Native modules                                                                  |
-| `scripts`        | Run while an app is built: `link-icons.js` creates the icons for both platforms |
-| `Package.swift`  | The iOS code for Swift Package Manager                                          |
-| `tools`          | Used in this repository only: create the test app, move to a new React Native   |
-| `example`        | The files that `create-app.js` adds to the app                                  |
-| `tests`          | Unit tests, and in `tests/device` those for devices                             |
+| Path             | Content                                                                                 |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| `src`            | JavaScript side. `NativeShortcutKit.ts` describes the native module                     |
+| `android`, `ios` | Native modules                                                                          |
+| `scripts`        | Run while an app is built: `link-icons.js` creates the icons for both platforms         |
+| `Package.swift`  | The iOS code for Swift Package Manager                                                  |
+| `tools`          | Used in this repository only: create the test app, move to a new React Native           |
+| `example`        | The files that `create-app.js` adds to the app                                          |
+| `website`        | The docs at https://react-native-shortcut-kit.github.io. `npm run dev` there shows them |
+| `tests`          | Unit tests, and in `tests/device` those for devices                                     |
 
 The names of system icons are in `src/systemIcons.ts`. Those of SF Symbols come from the package
 `sf-symbols-typescript`, so new ones arrive with its updates.

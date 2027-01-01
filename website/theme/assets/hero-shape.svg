@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 460" width="1440" height="460" fill="none">
+  <defs>
+    <linearGradient id="f" x1="0" x2="0" y1="0" y2="1"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="m"><path fill="url(#f)" d="M0 0h1440v460H0z"/></mask>
+  </defs>
+  <!-- The menu of an app icon, and the icon below it -->
+  <g mask="url(#m)" stroke="#4e98b6" stroke-dasharray="3 4" stroke-opacity=".7">
+    <path d="M890.5 50.500h500v250h-500z" fill="#087ea4" fill-opacity=".035"/>
+    <path d="M940.500 100.500h50v50h-50zM1040.500 100.500h300v50h-300zM940.500 200.500h50v50h-50zM1040.500 200.500h200v50h-200z" fill="#087ea4" fill-opacity=".05"/>
+    <path d="M890.5 460V350.500h150V460" fill="#61dafb" fill-opacity=".06"/>
+  </g>
+</svg>

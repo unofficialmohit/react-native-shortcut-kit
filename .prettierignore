@@ -1,5 +1,6 @@
 /lib/
 /build/
+/website/
 /android/
 /ios/
 *.xcodeproj

@@ -1,0 +1,74 @@
+# Shortcut
+
+The object that you pass to [`setShortcuts`](./functions#setshortcuts) and [`pinShortcut`](./functions#pinshortcut), and
+that listeners receive.
+
+```ts
+const shortcut: Shortcut = {
+  id: 'cart',
+  title: 'Open cart',
+  subtitle: '3 items',
+  icon: 'cart',
+  iosSymbol: 'cart.fill',
+  androidSystemIcon: 'ic_menu_agenda',
+  data: { screen: 'Cart', items: [1, 2, 3] },
+};
+```
+
+## Fields
+
+| Field               | Type                                       | Platform     |
+| ------------------- | ------------------------------------------ | ------------ |
+| `id`                | `string`, required                         | Both         |
+| `title`             | `string`, required                         | Both         |
+| `subtitle`          | `string`                                   | iOS          |
+| `icon`              | `string`                                   | Both         |
+| `androidImage`      | `ImageRequireSource` or `{ uri: string }` | Android      |
+| `iosSymbol`         | `SFSymbol`                                 | iOS          |
+| `iosSystemIcon`     | `IosSystemIcon`                            | iOS          |
+| `androidSystemIcon` | `AndroidSystemIcon`                        | Android      |
+| `data`              | `Record<string, any>`                      | Both         |
+
+A field of the other platform has no effect, so one object works for both.
+
+### id
+
+Identifies the shortcut. It has to be different for each shortcut of the app.
+
+### title
+
+The text of the shortcut. Keep it short, because launchers cut off long ones.
+
+### subtitle
+
+A second line below the title. Android does not show it.
+
+### icon
+
+The name of a PNG in `assets/shortcuts`, such as `chat` for `chat.png`. See [Your own PNGs](../guide/icons).
+
+### androidImage
+
+An image to load when the shortcut is set. See [Change icons at runtime](../guide/runtime-icons). `getShortcuts` and
+listeners do not return it.
+
+### iosSymbol
+
+The name of an SF Symbol, such as `message.fill`.
+
+### iosSystemIcon
+
+One of the 29 icons that iOS has for shortcuts, such as `compose`. See [Icon names](./icon-names#iossystemicon).
+
+### androidSystemIcon
+
+One of 99 icons of Android, such as `ic_menu_camera`. See [Icon names](./icon-names#androidsystemicon).
+
+### data
+
+Anything that can be written as JSON, also nested objects and lists. You get it back with the press.
+
+## Which icon is used
+
+The first that exists: `androidImage`, `icon`, `iosSymbol`, and then the system icon of the platform. A shortcut without
+any icon works as well.

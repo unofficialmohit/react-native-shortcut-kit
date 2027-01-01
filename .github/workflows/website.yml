@@ -1,0 +1,94 @@
+# Builds the website in website/ and publishes it at https://react-native-shortcut-kit.github.io/
+#
+# That address needs a repository of its own, react-native-shortcut-kit/react-native-shortcut-kit.github.io, which holds
+# only what is built here. WEBSITE_DEPLOY_KEY can write to that one and to no other.
+#
+# The pages name the newest version and show the changelog, so this also runs after each release. In a pull request it
+# only builds, which also finds broken links.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - website/**
+      - CHANGELOG.md
+      - package.json
+      - .github/workflows/website.yml
+  pull_request:
+    paths:
+      - website/**
+      - CHANGELOG.md
+      - package.json
+      - .github/workflows/website.yml
+  workflow_dispatch:
+  # Updates of React Native are pushed by a workflow, and such a push starts no other workflow
+  workflow_run:
+    workflows: [Publish]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # during a release, main is newer than the commit that the release started from
+          ref: ${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npm run check-links
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: website
+          path: website/build/
+          if-no-files-found: error
+
+  # Only this job has the key, and it runs nothing from npm
+  publish:
+    if: github.event_name != 'pull_request' && github.repository == 'unofficialmohit/react-native-shortcut-kit'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: website
+          path: site
+      - working-directory: site
+        env:
+          KEY: ${{ secrets.WEBSITE_DEPLOY_KEY }}
+          HOST: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+        run: |
+          if [[ -z "$KEY" ]]; then
+            echo "::notice::There is no secret WEBSITE_DEPLOY_KEY, so the website stays as it is."
+            exit 0
+          fi
+          (umask 077 && printf '%s\n' "$KEY" > "$RUNNER_TEMP/key")
+          printf '%s\n' "$HOST" > "$RUNNER_TEMP/hosts"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/hosts"
+
+          touch .nojekyll # otherwise GitHub leaves out files whose name starts with an underscore
+          echo "Made by https://github.com/$GITHUB_REPOSITORY from its folder website/. Change it there." > README.md
+          git init --quiet --initial-branch main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          git commit --quiet --message "Update the website"
+          git push --force git@github.com:react-native-shortcut-kit/react-native-shortcut-kit.github.io.git main
